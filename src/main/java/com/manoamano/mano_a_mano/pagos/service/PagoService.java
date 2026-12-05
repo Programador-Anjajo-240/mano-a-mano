@@ -1,4 +1,4 @@
-﻿package com.manoamano.mano_a_mano.pagos.service;
+package com.manoamano.mano_a_mano.pagos.service;
 
 import com.manoamano.mano_a_mano.model.EstadoPago;
 import com.manoamano.mano_a_mano.model.TransaccionPago;
