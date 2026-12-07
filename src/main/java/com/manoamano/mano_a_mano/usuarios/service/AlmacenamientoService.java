@@ -4,6 +4,9 @@ import com.manoamano.mano_a_mano.usuarios.exception.ReglaNegocioException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import java.net.MalformedURLException;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,6 +26,22 @@ public class AlmacenamientoService {
     public AlmacenamientoService(@Value("${app.upload-dir}") String carpeta) {
         this.raiz = Paths.get(carpeta).toAbsolutePath().normalize();
     }
+    
+public Resource cargar(String rutaRelativa) {
+    try {
+        Path archivo = raiz.resolve(rutaRelativa).normalize();
+        if (!archivo.startsWith(raiz)) {
+            throw new ReglaNegocioException("Ruta no permitida");
+        }
+        Resource recurso = new UrlResource(archivo.toUri());
+        if (!recurso.exists()) {
+            throw new ReglaNegocioException("Archivo no encontrado");
+        }
+        return recurso;
+    } catch (MalformedURLException e) {
+        throw new ReglaNegocioException("Archivo no válido");
+    }
+}    
 
     public String guardar(MultipartFile archivo, String subcarpeta) {
         if (archivo == null || archivo.isEmpty()) {
