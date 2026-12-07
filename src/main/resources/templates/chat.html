@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat del servicio</title>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f4f2;color:#222}
+.chat{max-width:480px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:12px;height:100vh;box-sizing:border-box}
+h1{margin:0;font-size:22px}
+.aviso{background:#e6e6e2;border:1px dashed #888;border-radius:8px;padding:8px;font-size:13px;color:#444;margin:0}
+.mensajes{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{border:1px solid #888;border-radius:8px;background:#fff;padding:10px;max-width:75%}
+.msg.propio{align-self:flex-end;background:#e6e6e2}
+.msg.otro{align-self:flex-start}
+.msg.bloqueado{border-style:dashed;color:#555}
+.msg small{display:block;color:#555;font-size:12px}
+.msg p{margin:4px 0 0}
+form{display:flex;gap:8px}
+input{flex:1;padding:12px;border:1px solid #888;border-radius:8px}
+button{padding:12px 16px;border:2px solid #222;border-radius:8px;background:#222;color:#fff}
+.sr{position:absolute;left:-9999px}
+#estado{margin:0;font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<main class="chat">
+<h1>Chat del servicio #<span th:text="${servicioId}"></span></h1>
+<p class="aviso">Los mensajes se moderan. No se permiten datos de contacto externos ni insultos.</p>
+<div id="mensajes" class="mensajes"></div>
+<form id="form">
+<label class="sr" for="texto">Mensaje</label>
+<input id="texto" type="text" maxlength="1000" autocomplete="off" placeholder="Escribe un mensaje">
+<button type="submit">Enviar</button>
+</form>
+<p id="estado">Conectando...</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+<script th:inline="javascript">
+const servicioId = /*[[${servicioId}]]*/ 0;
+const miId = /*[[${usuarioId}]]*/ 0;
+const caja = document.getElementById('mensajes');
+const estado = document.getElementById('estado');
+const vistos = new Set();
+
+function pintar(m) {
+  if (vistos.has(m.id)) return;
+  vistos.add(m.id);
+  const div = document.createElement('div');
+  div.className = 'msg ' + (m.remitenteId === miId ? 'propio' : 'otro') + (m.moderado ? ' bloqueado' : '');
+  const quien = document.createElement('small');
+  quien.textContent = m.remitente + ' - ' + m.hora;
+  const texto = document.createElement('p');
+  texto.textContent = m.contenido;
+  div.appendChild(quien);
+  div.appendChild(texto);
+  caja.appendChild(div);
+  caja.scrollTop = caja.scrollHeight;
+}
+
+const client = new StompJs.Client({
+  brokerURL: (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws-chat'
+});
+client.onConnect = function () {
+  estado.textContent = 'Conectado';
+  client.subscribe('/topic/chat/' + servicioId, function (frame) { pintar(JSON.parse(frame.body)); });
+};
+client.onWebSocketClose = function () { estado.textContent = 'Desconectado'; };
+client.onStompError = function (frame) { estado.textContent = 'Error: ' + frame.headers['message']; };
+
+fetch('/chat/' + servicioId + '/mensajes')
+  .then(function (r) { return r.json(); })
+  .then(function (lista) { lista.forEach(pintar); client.activate(); });
+
+document.getElementById('form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const campo = document.getElementById('texto');
+  const contenido = campo.value.trim();
+  if (!contenido || !client.connected) return;
+  client.publish({ destination: '/app/chat/' + servicioId, body: JSON.stringify({ contenido: contenido }) });
+  campo.value = '';
+});
+</script>
+</body>
+</html>
