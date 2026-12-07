@@ -15,4 +15,11 @@ public class contratacionExceptionHandler {
         model.addAttribute("mensaje", ex.getMessage());
         return "error/404";
     }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String manejarEstadoInvalido(IllegalStateException ex, Model model) {
+        model.addAttribute("mensaje", ex.getMessage());
+        return "error/404";
+    }
 }
