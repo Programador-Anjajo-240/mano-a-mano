@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Técnicos pendientes - Mano a Mano</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .caja { max-width: 800px; margin: 30px auto; background: #fff; padding: 24px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+        .vacio { color: #666; }
+    </style>
+</head>
+<body>
+<div class="caja">
+    <h2>Técnicos pendientes de validación</h2>
+    <div th:if="${mensaje}" style="background:#d4edda;padding:10px" th:text="${mensaje}"></div>
+
+    <p class="vacio" th:if="${#lists.isEmpty(perfiles)}">No hay técnicos pendientes.</p>
+
+    <table th:unless="${#lists.isEmpty(perfiles)}">
+        <thead>
+            <tr><th>Nombre</th><th>Correo</th><th>Experiencia</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${perfiles}">
+                <td th:text="${p.usuario.nombre}"></td>
+                <td th:text="${p.usuario.correo}"></td>
+                <td th:text="${p.aniosExperiencia != null ? p.aniosExperiencia + ' años' : '-'}"></td>
+                <td><a th:href="@{/admin/tecnicos/{id}(id=${p.id})}">Revisar</a></td>
+            </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/admin/inicio}">Volver al panel</a></p>
+</div>
+</body>
+</html>

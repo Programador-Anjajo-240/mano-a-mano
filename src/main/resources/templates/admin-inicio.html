@@ -5,5 +5,6 @@
     <h2>Panel de ADMINISTRADOR</h2>
     <p>Bienvenido, <span th:text="${#authentication.name}"></span></p>
     <form th:action="@{/logout}" method="post"><button>Cerrar sesión</button></form>
+    <p><a th:href="@{/admin/tecnicos}">Validar técnicos</a></p>
 </body>
 </html>

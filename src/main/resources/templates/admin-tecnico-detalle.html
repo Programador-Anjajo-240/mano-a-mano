@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle del técnico - Mano a Mano</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .caja { max-width: 600px; margin: 30px auto; background: #fff; padding: 24px; border-radius: 8px; }
+        dt { font-weight: bold; margin-top: 10px; }
+        dd { margin: 0; }
+    </style>
+</head>
+<body>
+<div class="caja">
+    <h2>Revisar técnico</h2>
+    <dl>
+        <dt>Nombre</dt><dd th:text="${perfil.usuario.nombre}"></dd>
+        <dt>Correo</dt><dd th:text="${perfil.usuario.correo}"></dd>
+        <dt>Teléfono</dt><dd th:text="${perfil.usuario.telefono}"></dd>
+        <dt>Experiencia</dt><dd th:text="${perfil.aniosExperiencia != null ? perfil.aniosExperiencia + ' años' : '-'}"></dd>
+        <dt>Descripción</dt><dd th:text="${perfil.descripcion}"></dd>
+        <dt>Estado</dt><dd th:text="${perfil.estado}"></dd>
+        <dt>Especialidades</dt>
+        <dd>
+            <span th:each="e, st : ${especialidades}">
+                <span th:text="${e.categoria.nombre}"></span><span th:unless="${st.last}">, </span>
+            </span>
+        </dd>
+        <dt>Documentos</dt>
+        <dd>
+            <a th:href="@{/admin/tecnicos/{id}/documento/0(id=${perfil.id})}" target="_blank">Documento de identidad</a><br>
+            <a th:href="@{/admin/tecnicos/{id}/documento/1(id=${perfil.id})}" target="_blank">Antecedentes</a>
+        </dd>
+    </dl>
+    <div th:if="${error}" style="color:#b00020" th:text="${error}"></div>
+
+<form th:if="${perfil.estado.name() == 'PENDIENTE'}"
+      th:action="@{/admin/tecnicos/{id}/aprobar(id=${perfil.id})}" method="post">
+    <label>
+        <input type="checkbox" name="checklistAntecedentes" value="true">
+        Revisé los antecedentes y el documento de identidad
+    </label>
+    <br>
+    <button type="submit" style="margin-top:10px;background:#2ca02c;color:#fff;border:0;padding:8px 14px;border-radius:4px">Aprobar técnico</button>
+</form>
+
+<form th:if="${perfil.estado.name() == 'PENDIENTE'}"
+      th:action="@{/admin/tecnicos/{id}/rechazar(id=${perfil.id})}" method="post"
+      style="margin-top:20px">
+    <label for="motivo">Motivo del rechazo</label><br>
+    <textarea id="motivo" name="motivo" rows="3" style="width:100%" required></textarea>
+    <button type="submit" style="margin-top:10px;background:#b00020;color:#fff;border:0;padding:8px 14px;border-radius:4px">Rechazar técnico</button>
+</form>
+
+    <p><a th:href="@{/admin/tecnicos}">Volver a la lista</a></p>
+</div>
+</body>
+</html>

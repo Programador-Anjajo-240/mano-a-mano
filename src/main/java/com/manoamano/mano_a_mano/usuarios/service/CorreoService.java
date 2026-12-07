@@ -31,4 +31,15 @@ public class CorreoService {
                 + baseUrl + "/confirmar?token=" + token + "\n\nSi no fuiste tú, ignora este correo.");
         mailSender.send(m);
     }
+
+    @Async
+    public void enviarRechazo(String destino, String nombre, String motivo) {
+    SimpleMailMessage m = new SimpleMailMessage();
+    m.setFrom(remitente);
+    m.setTo(destino);
+    m.setSubject("Tu solicitud en Mano a Mano fue rechazada");
+    m.setText("Hola " + nombre + ",\n\nTu solicitud como técnico no fue aprobada.\n\nMotivo: "
+            + motivo + "\n\nPuedes corregir lo indicado y registrarte de nuevo.");
+    mailSender.send(m);
+    }
 }
