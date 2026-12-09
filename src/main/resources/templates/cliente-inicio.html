@@ -5,6 +5,11 @@
     <h2>Panel de CLIENTE</h2>
     <p>Bienvenido, <span th:text="${#authentication.name}"></span></p>
     <p><a th:href="@{/perfil}">Mi perfil</a></p>
+    <p>
+    <a th:href="@{/notificaciones}">Notificaciones</a>
+    <span th:if="${pendientesNotif > 0}" th:text="'(' + ${pendientesNotif} + ')'"
+          style="background:#b00020;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px"></span>
+</p>
     <form th:action="@{/logout}" method="post"><button>Cerrar sesión</button></form>
 </body>
 </html>
