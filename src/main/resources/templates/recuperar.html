@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recuperar contraseña - Mano a Mano</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .caja { max-width: 380px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 8px; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        input[type=email] { width: 100%; padding: 8px; box-sizing: border-box; }
+        .ok { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; }
+        button { margin-top: 16px; width: 100%; padding: 10px; background: #1f77b4; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="caja">
+    <h2>Recuperar contraseña</h2>
+    <div class="ok" th:if="${param.enviado}">
+        Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva.
+    </div>
+    <form th:action="@{/recuperar}" method="post">
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" name="correo" required>
+        <button type="submit">Enviar enlace</button>
+    </form>
+    <p><a th:href="@{/login}">Volver al login</a></p>
+</div>
+</body>
+</html>

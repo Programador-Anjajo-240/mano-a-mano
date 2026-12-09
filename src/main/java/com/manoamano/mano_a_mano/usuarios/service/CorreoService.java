@@ -42,4 +42,15 @@ public class CorreoService {
             + motivo + "\n\nPuedes corregir lo indicado y registrarte de nuevo.");
     mailSender.send(m);
     }
+
+    @Async
+    public void enviarRecuperacion(String destino, String nombre, String token) {
+    SimpleMailMessage m = new SimpleMailMessage();
+    m.setFrom(remitente);
+    m.setTo(destino);
+    m.setSubject("Recupera tu contraseña en Mano a Mano");
+    m.setText("Hola " + nombre + ",\n\nCrea una contraseña nueva con este enlace (vale 1 hora):\n"
+            + baseUrl + "/restablecer?token=" + token + "\n\nSi no fuiste tú, ignora este correo.");
+    mailSender.send(m);
+    }
 }
