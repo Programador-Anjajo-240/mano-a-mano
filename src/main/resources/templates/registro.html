@@ -4,56 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Registro - Mano a Mano</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f4f4f4; }
-        .caja { max-width: 420px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 8px; }
-        label { display: block; margin-top: 12px; font-weight: bold; }
-        input[type=text], input[type=email], input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
-        .error { color: #b00020; font-size: 14px; }
-        .exito { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; }
-        button { margin-top: 16px; width: 100%; padding: 10px; background: #1f77b4; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/contratacion.css}">
 </head>
-<body>
-<div class="caja">
-    <h2>Crear cuenta de cliente</h2>
+<body class="contratacion-body">
+<main class="container py-4 py-md-5">
+    <div class="cotizacion-card">
+        <div class="card-body p-3 p-sm-4">
+            <div class="cotizacion-header">
+                <span class="cotizacion-badge">Mano a Mano</span>
+                <h1 class="h4 mb-1">Crear cuenta de cliente</h1>
+                <p class="text-muted small mb-0">Completa tus datos para registrarte en la plataforma.</p>
+            </div>
 
-    <div class="exito" th:if="${param.exito}">
-        Registro exitoso. Revisa tu correo para activar tu cuenta.
+            <div class="alert alert-success" th:if="${param.exito}">
+                Registro exitoso. Revisa tu correo para activar tu cuenta.
+            </div>
+            <div class="alert alert-danger" th:if="${errorNegocio}" th:text="${errorNegocio}"></div>
+
+            <form th:action="@{/registro}" th:object="${form}" method="post" novalidate>
+
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <input type="text"
+                           id="nombre"
+                           class="form-control"
+                           th:field="*{nombre}"
+                           th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="correo" class="form-label">Correo</label>
+                    <input type="email"
+                           id="correo"
+                           class="form-control"
+                           th:field="*{correo}"
+                           th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="telefono" class="form-label">Teléfono</label>
+                    <input type="text"
+                           id="telefono"
+                           class="form-control"
+                           th:field="*{telefono}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="contrasena" class="form-label">Contraseña</label>
+                    <input type="password"
+                           id="contrasena"
+                           class="form-control"
+                           th:field="*{contrasena}"
+                           th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirmarContrasena" class="form-label">Confirmar contraseña</label>
+                    <input type="password"
+                           id="confirmarContrasena"
+                           class="form-control"
+                           th:field="*{confirmarContrasena}"
+                           th:classappend="${#fields.hasErrors('confirmarContrasena')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmarContrasena')}" th:errors="*{confirmarContrasena}"></div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input type="checkbox"
+                               id="aceptaTerminos"
+                               class="form-check-input"
+                               th:field="*{aceptaTerminos}"
+                               th:classappend="${#fields.hasErrors('aceptaTerminos')} ? 'is-invalid' : ''">
+                        <label for="aceptaTerminos" class="form-check-label">
+                            Acepto los términos y la política de datos
+                        </label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('aceptaTerminos')}" th:errors="*{aceptaTerminos}"></div>
+                    </div>
+                </div>
+
+                <div class="acciones-formulario mb-3">
+                    <button type="submit" class="btn btn-primary">Registrarme</button>
+                </div>
+            </form>
+
+            <p class="small mb-0 text-center">
+                ¿Ya tienes cuenta? <a th:href="@{/login}">Iniciar sesión</a>
+            </p>
+        </div>
     </div>
-    <div class="error" th:if="${errorNegocio}" th:text="${errorNegocio}"></div>
-
-    <form th:action="@{/registro}" th:object="${form}" method="post">
-
-        <label for="nombre">Nombre</label>
-        <input type="text" id="nombre" th:field="*{nombre}">
-        <div class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
-
-        <label for="correo">Correo</label>
-        <input type="email" id="correo" th:field="*{correo}">
-        <div class="error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
-
-        <label for="telefono">Teléfono</label>
-        <input type="text" id="telefono" th:field="*{telefono}">
-
-        <label for="contrasena">Contraseña</label>
-        <input type="password" id="contrasena" th:field="*{contrasena}">
-        <div class="error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
-
-        <label for="confirmarContrasena">Confirmar contraseña</label>
-        <input type="password" id="confirmarContrasena" th:field="*{confirmarContrasena}">
-        <div class="error" th:if="${#fields.hasErrors('confirmarContrasena')}" th:errors="*{confirmarContrasena}"></div>
-
-        <label>
-            <input type="checkbox" th:field="*{aceptaTerminos}">
-            Acepto los términos y la política de datos
-        </label>
-        <div class="error" th:if="${#fields.hasErrors('aceptaTerminos')}" th:errors="*{aceptaTerminos}"></div>
-
-        <button type="submit">Registrarme</button>
-    </form>
-
-    <a th:href="@{/registro-tecnico}">Soy técnico</a>
-</div>
+</main>
 </body>
 </html>

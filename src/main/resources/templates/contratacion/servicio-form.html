@@ -4,26 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solicitar servicio | Mano a Mano</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/contratacion.css}">
 </head>
-<body>
-    <main>
-        <h1>Solicitar un servicio</h1>
+<body class="contratacion-body">
+    <main class="container py-4 py-md-5">
+        <div class="cotizacion-card">
+            <div class="card-body p-3 p-sm-4">
+                <div class="cotizacion-header">
+                    <span class="cotizacion-badge">Mano a Mano</span>
+                    <h1 class="h4 mb-1">Solicitar un servicio</h1>
+                    <p class="text-muted small mb-0">Cuéntanos qué necesitas y en qué ubicación se realizará.</p>
+                </div>
 
-        <form th:action="@{/servicios}" th:object="${servicioForm}" method="post">
-            <div>
-                <label for="descripcion">¿Qué necesitas?</label>
-                <textarea id="descripcion" th:field="*{descripcion}" rows="4"></textarea>
-                <p th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                <form th:action="@{/cliente/servicios}" th:object="${servicioForm}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label for="categoriaId" class="form-label">¿Qué tipo de servicio?</label>
+                        <select id="categoriaId" class="form-select" th:field="*{categoriaId}"
+                                th:classappend="${#fields.hasErrors('categoriaId')} ? 'is-invalid' : ''">
+                            <option value="">Selecciona una categoría</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Plomería</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}"
+                            th:errors="*{categoriaId}">Error</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">¿Qué necesitas?</label>
+                        <textarea id="descripcion"
+                                    class="form-control"
+                                    th:field="*{descripcion}"
+                                    th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid' : ''"
+                                    rows="4"
+                                    placeholder="Describe el servicio que requieres"></textarea>
+                        <div class="invalid-feedback"
+                                th:if="${#fields.hasErrors('descripcion')}"
+                                th:errors="*{descripcion}">Error</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="ubicacion" class="form-label">¿Dónde?</label>
+                        <input type="text"
+                               id="ubicacion"
+                               class="form-control"
+                               th:field="*{ubicacion}"
+                               th:classappend="${#fields.hasErrors('ubicacion')} ? 'is-invalid' : ''"
+                               placeholder="Ej. Suba, Bogotá">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('ubicacion')}"
+                             th:errors="*{ubicacion}">Error</div>
+                    </div>
+
+                    <div class="acciones-formulario">
+                        <button type="submit" class="btn btn-primary">Solicitar</button>
+                        <a th:href="@{/cliente/inicio}" class="btn btn-outline-secondary">Volver</a>
+                    </div>
+                </form>
             </div>
-
-            <div>
-                <label for="ubicacion">¿Dónde?</label>
-                <input type="text" id="ubicacion" th:field="*{ubicacion}">
-                <p th:if="${#fields.hasErrors('ubicacion')}" th:errors="*{ubicacion}">Error</p>
-            </div>
-
-            <button type="submit">Solicitar</button>
-        </form>
+        </div>
     </main>
 </body>
 </html>

@@ -9,4 +9,8 @@ import com.manoamano.mano_a_mano.contratacion.model.Cotizacion;
 public interface CotizacionRepository extends JpaRepository<Cotizacion, Long> {
 
     List<Cotizacion> findByServicioId(Long servicioId);
+
+    List<Cotizacion> findByTecnicoUsuarioId(Long usuarioId);
+
+    boolean existsByServicioIdAndTecnicoId(Long servicioId, Long tecnicoId);
 }
