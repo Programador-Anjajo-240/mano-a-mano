@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nueva contraseña - Mano a Mano</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .caja { max-width: 380px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 8px; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; }
+        button { margin-top: 16px; width: 100%; padding: 10px; background: #1f77b4; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="caja">
+    <h2>Nueva contraseña</h2>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:if="${token != null}" th:action="@{/restablecer}" method="post">
+        <input type="hidden" name="token" th:value="${token}">
+        <label for="contrasena">Contraseña nueva</label>
+        <input type="password" id="contrasena" name="contrasena" required minlength="8">
+        <label for="confirmar">Confirmar contraseña</label>
+        <input type="password" id="confirmar" name="confirmar" required minlength="8">
+        <button type="submit">Cambiar contraseña</button>
+    </form>
+
+    <p th:if="${token == null}"><a th:href="@{/recuperar}">Solicitar un enlace nuevo</a></p>
+</div>
+</body>
+</html>

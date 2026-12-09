@@ -17,6 +17,7 @@
 <body>
 <div class="caja">
     <h2>Iniciar sesión</h2>
+    <div class="ok" th:if="${param.clave}">Contraseña actualizada. Ya puedes iniciar sesión.</div>
 
     <div class="error" th:if="${param.error}">Correo o contraseña incorrectos, o la cuenta está inactiva o bloqueada.</div>
     <div class="ok" th:if="${param.logout}">Sesión cerrada correctamente.</div>
@@ -29,6 +30,7 @@
         <input type="password" id="password" name="password" required>
 
         <button type="submit">Entrar</button>
+        <p><a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a></p>
     </form>
     <p><a th:href="@{/registro}">Crear cuenta</a></p>
 </div>
