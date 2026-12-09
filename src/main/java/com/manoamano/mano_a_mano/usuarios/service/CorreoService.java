@@ -53,4 +53,15 @@ public class CorreoService {
             + baseUrl + "/restablecer?token=" + token + "\n\nSi no fuiste tú, ignora este correo.");
     mailSender.send(m);
     }
+
+    @Async
+    public void enviarNotificacion(String destino, String nombre, String asunto, String mensaje) {
+    SimpleMailMessage m = new SimpleMailMessage();
+    m.setFrom(remitente);
+    m.setTo(destino);
+    m.setSubject(asunto);
+    m.setText("Hola " + nombre + ",\n\n" + mensaje
+            + "\n\nIngresa a " + baseUrl + "/notificaciones para verla.\n\nMano a Mano");
+    mailSender.send(m);
+    }
 }

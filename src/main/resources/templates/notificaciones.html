@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notificaciones - Mano a Mano</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .caja { max-width: 600px; margin: 30px auto; background: #fff; padding: 24px; border-radius: 8px; }
+        .item { padding: 10px; border-bottom: 1px solid #ddd; }
+        .nueva { background: #eaf3fb; font-weight: bold; }
+        .fecha { color: #666; font-size: 12px; font-weight: normal; }
+        .vacio { color: #666; }
+        button { background: #1f77b4; color: #fff; border: 0; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="caja">
+    <h2>Notificaciones <small th:text="'(' + ${noLeidas} + ' sin leer)'"></small></h2>
+
+    <p class="vacio" th:if="${#lists.isEmpty(lista)}">No tienes notificaciones.</p>
+
+    <div class="item" th:each="n : ${lista}" th:classappend="${!n.leida} ? 'nueva'">
+        <div th:text="${n.mensaje}"></div>
+        <div class="fecha" th:text="${#temporals.format(n.creadaEn, 'dd/MM/yyyy HH:mm')}"></div>
+        <a th:if="${n.enlace != null}" th:href="${n.enlace}">Ver</a>
+        <form th:if="${!n.leida}" th:action="@{/notificaciones/{id}/leida(id=${n.id})}" method="post" style="display:inline">
+            <button type="submit">Marcar como leída</button>
+        </form>
+    </div>
+
+    <p><a th:href="@{/}">Volver al inicio</a></p>
+</div>
+</body>
+</html>
