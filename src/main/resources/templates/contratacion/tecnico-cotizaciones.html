@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis cotizaciones | Mano a Mano</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/contratacion.css}">
+</head>
+<body class="contratacion-body">
+<main class="container py-4 py-md-5">
+    <div class="card shadow-sm">
+        <div class="card-body p-3 p-sm-4">
+            <h1 class="h4 mb-3">Mis cotizaciones</h1>
+
+            <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(cotizaciones)}">
+                Todavía no tienes solicitudes de cotización.
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(cotizaciones)}">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr><th>#</th><th>Solicitud</th><th>Ubicación</th><th>Estado</th><th class="text-end">Acción</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${cotizaciones}">
+                        <td th:text="${c.id}">1</td>
+                        <td th:text="${c.servicio.descripcion}">Descripción</td>
+                        <td th:text="${c.servicio.ubicacion}">Ubicación</td>
+                        <td><span class="badge text-bg-secondary" th:text="${c.estado}">PENDIENTE</span></td>
+                        <td class="text-end">
+                            <a th:if="${c.estado.name() == 'PENDIENTE'}"
+                               th:href="@{/tecnico/cotizaciones/{id}/responder(id=${c.id})}"
+                               class="btn btn-sm btn-primary">Responder</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <a th:href="@{/tecnico/inicio}" class="btn btn-outline-secondary mt-3">Volver al panel</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

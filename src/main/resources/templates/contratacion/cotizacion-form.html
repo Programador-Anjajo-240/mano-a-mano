@@ -12,9 +12,11 @@
     <div class="card shadow-sm mx-auto" style="max-width: 560px;">
         <div class="card-body p-4">
             <h1 class="h4 mb-1">Responder cotización</h1>
-            <p class="text-muted small mb-4" th:text="'Cotización #' + ${cotizacionId}">Cotización</p>
+            <p class="mb-4"><strong>Solicitud:</strong>
+    <span th:text="${cotizacion.servicio.descripcion}">Descripción</span> —
+    <span th:text="${cotizacion.servicio.ubicacion}">Ubicación</span></p>
 
-            <form th:action="@{/cotizaciones/{id}/responder(id=${cotizacionId})}"
+            <form th:action="@{/tecnico/cotizaciones/{id}/responder(id=${cotizacionId})}"
                   th:object="${cotizacionForm}"
                   method="post"
                   novalidate>
@@ -49,7 +51,7 @@
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary">Enviar cotización</button>
-                    <a href="javascript:history.back()" class="btn btn-outline-secondary">Cancelar</a>
+                    <a th:href="@{/tecnico/cotizaciones}" class="btn btn-outline-secondary">Cancelar</a>
                 </div>
             </form>
         </div>

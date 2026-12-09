@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import com.manoamano.mano_a_mano.contratacion.model.ServicioSolicitado;
 import com.manoamano.mano_a_mano.contratacion.repository.CotizacionRepository;
 import com.manoamano.mano_a_mano.contratacion.repository.ServicioSolicitadoRepository;
 import com.manoamano.mano_a_mano.pagos.service.PagoService;
+import com.manoamano.mano_a_mano.usuarios.model.EstadoTecnico;
 import com.manoamano.mano_a_mano.usuarios.model.PerfilTecnico;
 import com.manoamano.mano_a_mano.usuarios.model.Usuario;
 import com.manoamano.mano_a_mano.usuarios.repository.PerfilTecnicoRepository;
@@ -30,10 +32,10 @@ public class ContratacionService {
     private final PagoService pagoService;
 
     public ContratacionService(ServicioSolicitadoRepository servicioRepository,
-                               CotizacionRepository cotizacionRepository,
-                               UsuarioRepository usuarioRepository,
-                               PerfilTecnicoRepository perfilTecnicoRepository,
-                               PagoService pagoService) {
+                                CotizacionRepository cotizacionRepository,
+                                UsuarioRepository usuarioRepository,
+                                PerfilTecnicoRepository perfilTecnicoRepository,
+                                PagoService pagoService) {
         this.servicioRepository = servicioRepository;
         this.cotizacionRepository = cotizacionRepository;
         this.usuarioRepository = usuarioRepository;
@@ -41,33 +43,22 @@ public class ContratacionService {
         this.pagoService = pagoService;
     }
 
+    // ---------- Cliente ----------
+
     @Transactional
     public ServicioSolicitado crearServicio(ServicioForm form, Long clienteId) {
         Usuario cliente = usuarioRepository.findById(clienteId)
                 .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado: " + clienteId));
-
-        ServicioSolicitado servicio =
-                new ServicioSolicitado(form.getDescripcion(), form.getUbicacion(), cliente);
-        return servicioRepository.save(servicio);
-    }
-
-    @Transactional
-    public ServicioSolicitado crearServicio(ServicioForm form) {
-        ServicioSolicitado servicio =
-                new ServicioSolicitado(form.getDescripcion(), form.getUbicacion());
-        return servicioRepository.save(servicio);
+        return servicioRepository.save(
+                new ServicioSolicitado(form.getDescripcion(), form.getUbicacion(), cliente));
     }
 
     @Transactional(readOnly = true)
-    public ServicioSolicitado buscarPorId(Long id) {
-        return servicioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Servicio no encontrado: " + id));
-    }
-
-    @Transactional(readOnly = true)
-    public Cotizacion buscarCotizacion(Long id) {
-        return cotizacionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cotización no encontrada: " + id));
+    public ServicioSolicitado buscarServicioDelCliente(Long servicioId, Long clienteId) {
+        ServicioSolicitado servicio = servicioRepository.findById(servicioId)
+                .orElseThrow(() -> new IllegalArgumentException("Servicio no encontrado: " + servicioId));
+        verificarDueno(servicio, clienteId);
+        return servicio;
     }
 
     @Transactional(readOnly = true)
@@ -76,8 +67,8 @@ public class ContratacionService {
     }
 
     @Transactional
-    public Cotizacion pedirCotizacion(Long servicioId, Long perfilTecnicoId) {
-        ServicioSolicitado servicio = buscarPorId(servicioId);
+    public Cotizacion pedirCotizacion(Long servicioId, Long perfilTecnicoId, Long clienteId) {
+        ServicioSolicitado servicio = buscarServicioDelCliente(servicioId, clienteId);
         if (servicio.getEstado() != EstadoServicio.SOLICITADO
                 && servicio.getEstado() != EstadoServicio.COTIZADO) {
             throw new IllegalStateException("Este servicio ya no admite nuevas cotizaciones");
@@ -85,36 +76,20 @@ public class ContratacionService {
 
         PerfilTecnico tecnico = perfilTecnicoRepository.findById(perfilTecnicoId)
                 .orElseThrow(() -> new IllegalArgumentException("Técnico no encontrado: " + perfilTecnicoId));
-
+        if (tecnico.getEstado() != EstadoTecnico.APROBADO) {
+            throw new IllegalStateException("Ese técnico aún no está aprobado");
+        }
+        if (cotizacionRepository.existsByServicioIdAndTecnicoId(servicioId, perfilTecnicoId)) {
+            throw new IllegalStateException("Ya pediste cotización a este técnico");
+        }
         return cotizacionRepository.save(new Cotizacion(servicio, tecnico));
     }
 
     @Transactional
-    public Cotizacion pedirCotizacion(Long servicioId) {
-        ServicioSolicitado servicio = buscarPorId(servicioId);
-        if (servicio.getEstado() != EstadoServicio.SOLICITADO
-                && servicio.getEstado() != EstadoServicio.COTIZADO) {
-            throw new IllegalStateException("Este servicio ya no admite nuevas cotizaciones");
-        }
-        return cotizacionRepository.save(new Cotizacion(servicio));
-    }
-
-    @Transactional
-    public Long responderCotizacion(Long cotizacionId, CotizacionForm form) {
-        Cotizacion cotizacion = buscarCotizacion(cotizacionId);
-        cotizacion.responder(form.getManoDeObra(), form.getMateriales());
-
-        ServicioSolicitado servicio = cotizacion.getServicio();
-        if (servicio.getEstado() == EstadoServicio.SOLICITADO) {
-            servicio.cambiarEstado(EstadoServicio.COTIZADO);
-        }
-        return servicio.getId();
-    }
-
-    @Transactional
-    public Long aceptarCotizacion(Long cotizacionId) {
+    public Long aceptarCotizacion(Long cotizacionId, Long clienteId) {
         Cotizacion elegida = buscarCotizacion(cotizacionId);
         ServicioSolicitado servicio = elegida.getServicio();
+        verificarDueno(servicio, clienteId);
 
         elegida.aceptar();
         servicio.cambiarEstado(EstadoServicio.CONTRATADO);
@@ -125,26 +100,62 @@ public class ContratacionService {
             }
         }
 
-        if (servicio.getCliente() != null && elegida.getTecnico() != null) {
-            Long clienteId = servicio.getCliente().getId();
-            // Si PagoService espera el ID de Usuario del técnico, usa elegida.getTecnico().getUsuario().getId();
-            // si espera el ID de PerfilTecnico, usa elegida.getTecnico().getId().
-            Long tecnicoId = elegida.getTecnico().getUsuario() != null
-                    ? elegida.getTecnico().getUsuario().getId()
-                    : elegida.getTecnico().getId();
-            BigDecimal montoTotal = elegida.getTotal();
-            String referencia = "CONTR-" + servicio.getId() + "-" + UUID.randomUUID().toString().substring(0, 8);
-
-            pagoService.retenerPago(servicio.getId(), clienteId, tecnicoId, montoTotal, referencia);
-        }
+        Long tecnicoUsuarioId = elegida.getTecnico().getUsuario().getId();
+        String referencia = "CONTR-" + servicio.getId() + "-" + UUID.randomUUID().toString().substring(0, 8);
+        pagoService.retenerPago(servicio.getId(), clienteId, tecnicoUsuarioId, elegida.getTotal(), referencia);
 
         return servicio.getId();
     }
 
     @Transactional
-    public Long rechazarCotizacion(Long cotizacionId) {
+    public Long rechazarCotizacion(Long cotizacionId, Long clienteId) {
         Cotizacion cotizacion = buscarCotizacion(cotizacionId);
+        verificarDueno(cotizacion.getServicio(), clienteId);
         cotizacion.rechazar();
         return cotizacion.getServicio().getId();
+    }
+
+    // ---------- Técnico ----------
+
+    @Transactional(readOnly = true)
+    public List<Cotizacion> cotizacionesDelTecnico(Long usuarioId) {
+        return cotizacionRepository.findByTecnicoUsuarioId(usuarioId);
+    }
+
+    @Transactional(readOnly = true)
+    public Cotizacion buscarCotizacionDelTecnico(Long cotizacionId, Long usuarioId) {
+        Cotizacion cotizacion = buscarCotizacion(cotizacionId);
+        if (cotizacion.getTecnico() == null
+                || !cotizacion.getTecnico().getUsuario().getId().equals(usuarioId)) {
+            throw new AccessDeniedException("Esta cotización no es tuya");
+        }
+        return cotizacion;
+    }
+
+    @Transactional
+    public void responderCotizacion(Long cotizacionId, Long usuarioId, CotizacionForm form) {
+        Cotizacion cotizacion = buscarCotizacionDelTecnico(cotizacionId, usuarioId);
+        if (form.getManoDeObra().add(form.getMateriales()).signum() <= 0) {
+            throw new IllegalStateException("El total de la cotización debe ser mayor a cero");
+        }
+        cotizacion.responder(form.getManoDeObra(), form.getMateriales());
+
+        ServicioSolicitado servicio = cotizacion.getServicio();
+        if (servicio.getEstado() == EstadoServicio.SOLICITADO) {
+            servicio.cambiarEstado(EstadoServicio.COTIZADO);
+        }
+    }
+
+    // ---------- Internos ----------
+
+    private Cotizacion buscarCotizacion(Long id) {
+        return cotizacionRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Cotización no encontrada: " + id));
+    }
+
+    private void verificarDueno(ServicioSolicitado servicio, Long clienteId) {
+        if (servicio.getCliente() == null || !servicio.getCliente().getId().equals(clienteId)) {
+            throw new AccessDeniedException("Este servicio no te pertenece");
+        }
     }
 }

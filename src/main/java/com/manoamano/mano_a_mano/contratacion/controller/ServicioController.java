@@ -19,7 +19,7 @@ import com.manoamano.mano_a_mano.usuarios.security.UsuarioDetalle;
 import jakarta.validation.Valid;
 
 @Controller
-@RequestMapping("/servicios")
+@RequestMapping("/cliente/servicios")
 public class ServicioController {
 
     private final ContratacionService contratacionService;
@@ -41,32 +41,26 @@ public class ServicioController {
         if (result.hasErrors()) {
             return "contratacion/servicio-form";
         }
-
-        ServicioSolicitado servicio;
-        if (detalle != null && detalle.getUsuario() != null && detalle.getUsuario().getId() != null) {
-            servicio = contratacionService.crearServicio(form, detalle.getUsuario().getId());
-        } else {
-            servicio = contratacionService.crearServicio(form);
-        }
-
-        return "redirect:/servicios/" + servicio.getId();
+        ServicioSolicitado servicio =
+                contratacionService.crearServicio(form, detalle.getUsuario().getId());
+        return "redirect:/cliente/servicios/" + servicio.getId();
     }
 
     @GetMapping("/{id}")
-    public String detalle(@PathVariable Long id, Model model) {
-        model.addAttribute("servicio", contratacionService.buscarPorId(id));
+    public String detalle(@PathVariable Long id,@AuthenticationPrincipal UsuarioDetalle detalle,
+                        Model model) {
+        ServicioSolicitado servicio =
+                contratacionService.buscarServicioDelCliente(id, detalle.getUsuario().getId());
+        model.addAttribute("servicio", servicio);
         model.addAttribute("cotizaciones", contratacionService.listarCotizaciones(id));
         return "contratacion/servicio-detalle";
     }
 
     @PostMapping("/{id}/cotizaciones")
     public String pedirCotizacion(@PathVariable Long id,
-                                    @RequestParam(name = "tecnicoId", required = false) Long tecnicoId) {
-        if (tecnicoId != null) {
-            contratacionService.pedirCotizacion(id, tecnicoId);
-        } else {
-            contratacionService.pedirCotizacion(id);
-        }
-        return "redirect:/servicios/" + id;
+                                  @RequestParam("tecnicoId") Long tecnicoId,
+                                  @AuthenticationPrincipal UsuarioDetalle detalle) {
+        contratacionService.pedirCotizacion(id, tecnicoId, detalle.getUsuario().getId());
+        return "redirect:/cliente/servicios/" + id;
     }
 }
