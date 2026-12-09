@@ -1,8 +1,13 @@
 package com.manoamano.mano_a_mano.contratacion.service;
 
-import java.math.BigDecimal;
+
 import java.util.List;
 import java.util.UUID;
+import java.util.Set;
+import java.util.stream.Collectors;
+import com.manoamano.mano_a_mano.contratacion.repository.TecnicoBusquedaRepository;
+import com.manoamano.mano_a_mano.usuarios.model.CategoriaServicio;
+import com.manoamano.mano_a_mano.usuarios.repository.CategoriaServicioRepository;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -30,27 +35,60 @@ public class ContratacionService {
     private final UsuarioRepository usuarioRepository;
     private final PerfilTecnicoRepository perfilTecnicoRepository;
     private final PagoService pagoService;
+    private final CategoriaServicioRepository categoriaRepository;
+    private final TecnicoBusquedaRepository busquedaRepository;
 
     public ContratacionService(ServicioSolicitadoRepository servicioRepository,
                                 CotizacionRepository cotizacionRepository,
                                 UsuarioRepository usuarioRepository,
                                 PerfilTecnicoRepository perfilTecnicoRepository,
-                                PagoService pagoService) {
+                                PagoService pagoService,
+                                CategoriaServicioRepository categoriaRepository,
+                                TecnicoBusquedaRepository busquedaRepository ) {
         this.servicioRepository = servicioRepository;
         this.cotizacionRepository = cotizacionRepository;
         this.usuarioRepository = usuarioRepository;
         this.perfilTecnicoRepository = perfilTecnicoRepository;
         this.pagoService = pagoService;
+        this.categoriaRepository= categoriaRepository;
+        this.busquedaRepository= busquedaRepository;
     }
 
     // ---------- Cliente ----------
 
-    @Transactional
+        @Transactional
     public ServicioSolicitado crearServicio(ServicioForm form, Long clienteId) {
         Usuario cliente = usuarioRepository.findById(clienteId)
                 .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado: " + clienteId));
-        return servicioRepository.save(
-                new ServicioSolicitado(form.getDescripcion(), form.getUbicacion(), cliente));
+        CategoriaServicio categoria = categoriaRepository.findById(form.getCategoriaId())
+                .orElseThrow(() -> new IllegalArgumentException("Categoría no encontrada"));
+
+                
+
+        ServicioSolicitado servicio =
+                new ServicioSolicitado(form.getDescripcion(), form.getUbicacion(), cliente);
+        servicio.asignarCategoria(categoria);
+        return servicioRepository.save(servicio);
+    }
+        @Transactional(readOnly = true)
+    public List<CategoriaServicio> listarCategorias() {
+        return categoriaRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PerfilTecnico> tecnicosDisponibles(ServicioSolicitado servicio) {
+        if (servicio.getCategoria() == null) {
+            return List.of();
+        }
+        Set<Long> yaPedidos = cotizacionRepository.findByServicioId(servicio.getId()).stream()
+                .filter(c -> c.getTecnico() != null)
+                .map(c -> c.getTecnico().getId())
+                .collect(Collectors.toSet());
+        return busquedaRepository
+                .buscarAprobadosPorCategoria(servicio.getCategoria().getId(), EstadoTecnico.APROBADO)
+                .stream()
+                .filter(t -> !yaPedidos.contains(t.getId()))
+                .toList();
     }
 
     @Transactional(readOnly = true)

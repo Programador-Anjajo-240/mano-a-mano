@@ -3,6 +3,7 @@ package com.manoamano.mano_a_mano.contratacion.model;
 import java.time.LocalDateTime;
 
 import com.manoamano.mano_a_mano.usuarios.model.Usuario;
+import com.manoamano.mano_a_mano.usuarios.model.CategoriaServicio;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,6 +30,10 @@ public class ServicioSolicitado {
 
     @Column(nullable = false)
     private String ubicacion;
+    
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "categoria_id")
+    private CategoriaServicio categoria;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -90,4 +95,11 @@ public class ServicioSolicitado {
     public Usuario getCliente() {
         return cliente;
     }
+    public void asignarCategoria(CategoriaServicio categoria) {
+    this.categoria = categoria;
+}
+
+public CategoriaServicio getCategoria() {
+    return categoria;
+}
 }

@@ -31,14 +31,17 @@ public class ServicioController {
     @GetMapping("/nuevo")
     public String mostrarFormulario(Model model) {
         model.addAttribute("servicioForm", new ServicioForm());
+        model.addAttribute("categorias", contratacionService.listarCategorias());
         return "contratacion/servicio-form";
     }
 
     @PostMapping
     public String crear(@Valid @ModelAttribute("servicioForm") ServicioForm form,
                         BindingResult result,
-                        @AuthenticationPrincipal UsuarioDetalle detalle) {
+                        @AuthenticationPrincipal UsuarioDetalle detalle,
+                        Model model) {
         if (result.hasErrors()) {
+            model.addAttribute("categorias", contratacionService.listarCategorias());
             return "contratacion/servicio-form";
         }
         ServicioSolicitado servicio =
@@ -47,12 +50,14 @@ public class ServicioController {
     }
 
     @GetMapping("/{id}")
-    public String detalle(@PathVariable Long id,@AuthenticationPrincipal UsuarioDetalle detalle,
-                        Model model) {
+    public String detalle(@PathVariable Long id,
+                          @AuthenticationPrincipal UsuarioDetalle detalle,
+                          Model model) {
         ServicioSolicitado servicio =
                 contratacionService.buscarServicioDelCliente(id, detalle.getUsuario().getId());
         model.addAttribute("servicio", servicio);
         model.addAttribute("cotizaciones", contratacionService.listarCotizaciones(id));
+        model.addAttribute("tecnicos", contratacionService.tecnicosDisponibles(servicio));
         return "contratacion/servicio-detalle";
     }
 

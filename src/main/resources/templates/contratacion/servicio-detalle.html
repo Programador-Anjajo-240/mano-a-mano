@@ -28,17 +28,29 @@
                 Al aceptar una cotización, el pago quedará retenido hasta que el cliente confirme que el trabajo ya fue realizado.
             </p>
 
-            <form th:if="${servicio.estado.name() == 'SOLICITADO' or servicio.estado.name() == 'COTIZADO'}"
-                  th:action="@{/cliente/servicios/{id}/cotizaciones(id=${servicio.id})}"
-                  method="post" class="row g-2 align-items-end">
-                <div class="col-sm-6 col-md-4">
-                    <label for="tecnicoId" class="form-label mb-1">ID del técnico</label>
-                    <input type="number" id="tecnicoId" name="tecnicoId" min="1" required class="form-control">
-                </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-primary">Pedir cotización</button>
-                </div>
-            </form>
+                        <div th:if="${servicio.estado.name() == 'SOLICITADO' or servicio.estado.name() == 'COTIZADO'}">
+                <h2 class="h6 mb-2">
+                    Técnicos disponibles
+                    <span th:if="${servicio.categoria != null}" th:text="'en ' + ${servicio.categoria.nombre}"></span>
+                </h2>
+                <p class="text-muted small" th:if="${#lists.isEmpty(tecnicos)}">
+                    No hay más técnicos aprobados en esta categoría.
+                </p>
+                <ul class="list-group mb-3" th:unless="${#lists.isEmpty(tecnicos)}">
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"
+                        th:each="t : ${tecnicos}">
+                        <span>
+                            <strong th:text="${t.usuario.nombre}">Técnico</strong>
+                            <span class="text-muted small"
+                                    th:text="' · ' + ${t.aniosExperiencia} + ' años de experiencia'"></span>
+                        </span>
+                        <form th:action="@{/cliente/servicios/{id}/cotizaciones(id=${servicio.id})}" method="post">
+                            <input type="hidden" name="tecnicoId" th:value="${t.id}">
+                            <button type="submit" class="btn btn-sm btn-primary">Pedir cotización</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
             <a th:href="@{/cliente/servicios/nuevo}" class="btn btn-outline-secondary mt-3">Nueva solicitud</a>
         </div>
     </div>

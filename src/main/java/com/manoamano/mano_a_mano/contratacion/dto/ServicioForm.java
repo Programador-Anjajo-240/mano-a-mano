@@ -2,6 +2,7 @@ package com.manoamano.mano_a_mano.contratacion.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotNull;
 
 public class ServicioForm {
 
@@ -12,6 +13,10 @@ public class ServicioForm {
     @NotBlank(message = "Indica dónde se realizará el servicio")
     @Size(max = 255, message = "La ubicación admite máximo 255 caracteres")
     private String ubicacion;
+
+    @NotNull(message = "Elige una categoría")
+    private Long categoriaId;
+
 
     public String getDescripcion() {
         return descripcion;
@@ -27,5 +32,12 @@ public class ServicioForm {
 
     public void setUbicacion(String ubicacion) {
         this.ubicacion = ubicacion;
+    }
+    public Long getCategoriaId() {
+        return categoriaId;
+    }
+
+    public void setCategoriaId(Long categoriaId) {
+        this.categoriaId = categoriaId;
     }
 }

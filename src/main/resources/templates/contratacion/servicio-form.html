@@ -19,6 +19,16 @@
 
                 <form th:action="@{/cliente/servicios}" th:object="${servicioForm}" method="post" novalidate>
                     <div class="mb-3">
+                        <label for="categoriaId" class="form-label">¿Qué tipo de servicio?</label>
+                        <select id="categoriaId" class="form-select" th:field="*{categoriaId}"
+                                th:classappend="${#fields.hasErrors('categoriaId')} ? 'is-invalid' : ''">
+                            <option value="">Selecciona una categoría</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Plomería</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}"
+                            th:errors="*{categoriaId}">Error</div>
+                    </div>
+                    <div class="mb-3">
                         <label for="descripcion" class="form-label">¿Qué necesitas?</label>
                         <textarea id="descripcion"
                                     class="form-control"
