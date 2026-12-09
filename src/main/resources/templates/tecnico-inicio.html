@@ -4,6 +4,7 @@
 <body style="font-family:Arial;text-align:center;margin-top:60px">
     <h2>Panel de TECNICO</h2>
     <p>Bienvenido, <span th:text="${#authentication.name}"></span></p>
+    <p><a th:href="@{/perfil}">Mi perfil</a></p>
     <form th:action="@{/logout}" method="post"><button>Cerrar sesión</button></form>
 </body>
 </html>
