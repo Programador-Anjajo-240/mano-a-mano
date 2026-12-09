@@ -64,4 +64,20 @@ public Resource cargar(String rutaRelativa) {
             throw new ReglaNegocioException("No se pudo guardar el archivo");
         }
     }
+
+    public String guardarImagen(MultipartFile archivo, String subcarpeta) {
+        if (archivo == null || archivo.isEmpty()) {
+        throw new ReglaNegocioException("Selecciona una imagen");
+    }
+    if (archivo.getSize() > 2 * 1024 * 1024) {
+        throw new ReglaNegocioException("La imagen no puede superar 2 MB");
+    }
+    String original = archivo.getOriginalFilename() == null ? "" : archivo.getOriginalFilename();
+    int punto = original.lastIndexOf('.');
+    String ext = punto >= 0 ? original.substring(punto + 1).toLowerCase() : "";
+    if (!Set.of("jpg", "jpeg", "png").contains(ext)) {
+        throw new ReglaNegocioException("La foto debe ser JPG o PNG");
+    }
+    return guardar(archivo, subcarpeta);
+    }
 }
