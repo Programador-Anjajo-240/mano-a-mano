@@ -51,6 +51,29 @@
                     </li>
                 </ul>
             </div>
+            <div class="alert alert-warning mt-3"
+                 th:if="${servicio.estado.name() == 'FINALIZADO' and servicio.fechaAprobacion == null and !servicio.incidenteReportado}">
+                <p class="mb-2"><strong>El t&eacute;cnico marc&oacute; este servicio como finalizado.</strong>
+                    Si el trabajo est&aacute; bien, ap&oacute;belo y se liberar&aacute; el pago; si hubo un problema, rep&oacute;rtalo.</p>
+                <div class="d-flex flex-wrap gap-2 align-items-start">
+                    <form th:action="@{/cliente/servicios/{id}/aprobar(id=${servicio.id})}" method="post">
+                        <button type="submit" class="btn btn-success">Aprobar y liberar el pago</button>
+                    </form>
+                    <form th:action="@{/cliente/servicios/{id}/incidente(id=${servicio.id})}" method="post" class="flex-grow-1">
+                        <div class="input-group">
+                            <input type="text" name="descripcion" class="form-control" maxlength="1000"
+                                   placeholder="Describe el incidente" required>
+                            <button type="submit" class="btn btn-outline-danger">Reportar incidente</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="alert alert-success mt-3" th:if="${servicio.fechaAprobacion != null}">
+                Aprobaste este servicio. El pago fue liberado al t&eacute;cnico.
+            </div>
+            <div class="alert alert-danger mt-3" th:if="${servicio.incidenteReportado}">
+                Reportaste un incidente. El pago sigue retenido hasta que el administrador lo revise.
+            </div>
             <a th:href="@{/cliente/servicios/nuevo}" class="btn btn-outline-secondary mt-3">Nueva solicitud</a>
         </div>
     </div>
