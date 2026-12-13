@@ -1,7 +1,6 @@
 package com.manoamano.mano_a_mano.chat;
 
 import com.manoamano.mano_a_mano.usuarios.model.Usuario;
-import com.manoamano.mano_a_mano.usuarios.repository.UsuarioRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,16 +14,16 @@ import java.util.List;
 public class ChatPageController {
 
     private final ChatService chatService;
-    private final UsuarioRepository usuarios;
+    private final ChatAccesoService acceso;
 
-    public ChatPageController(ChatService chatService, UsuarioRepository usuarios) {
+    public ChatPageController(ChatService chatService, ChatAccesoService acceso) {
         this.chatService = chatService;
-        this.usuarios = usuarios;
+        this.acceso = acceso;
     }
 
     @GetMapping("/chat/{servicioId}")
     public String pagina(@PathVariable Long servicioId, Principal principal, Model model) {
-        Usuario usuario = usuarios.findByCorreo(principal.getName()).orElseThrow();
+        Usuario usuario = acceso.verificar(servicioId, principal.getName());
         model.addAttribute("servicioId", servicioId);
         model.addAttribute("usuarioId", usuario.getId());
         return "chat";
@@ -32,7 +31,8 @@ public class ChatPageController {
 
     @GetMapping("/chat/{servicioId}/mensajes")
     @ResponseBody
-    public List<MensajeSalida> historial(@PathVariable Long servicioId) {
+    public List<MensajeSalida> historial(@PathVariable Long servicioId, Principal principal) {
+        acceso.verificar(servicioId, principal.getName());
         return chatService.historial(servicioId);
     }
 }

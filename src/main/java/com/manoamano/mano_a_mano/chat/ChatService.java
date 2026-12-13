@@ -47,6 +47,9 @@ public class ChatService {
         m.setRemitenteId(usuario.getId());
         m.setContenido(texto);
         Optional<String> motivo = moderacion.evaluar(texto);
+        if (motivo.isEmpty()) {
+            m.setContenido(moderacion.enmascarar(texto));
+        }
         m.setModerado(motivo.isPresent());
         m.setMotivoModeracion(motivo.orElse(null));
         mensajes.save(m);

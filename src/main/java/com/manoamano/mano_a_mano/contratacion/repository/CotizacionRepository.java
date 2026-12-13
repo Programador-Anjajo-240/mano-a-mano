@@ -13,4 +13,5 @@ public interface CotizacionRepository extends JpaRepository<Cotizacion, Long> {
     List<Cotizacion> findByTecnicoUsuarioId(Long usuarioId);
 
     boolean existsByServicioIdAndTecnicoId(Long servicioId, Long tecnicoId);
+    boolean existsByServicioIdAndTecnicoUsuarioIdAndEstadoNot(Long servicioId, Long usuarioId, com.manoamano.mano_a_mano.contratacion.model.EstadoCotizacion estado);
 }

@@ -11,15 +11,18 @@ import java.security.Principal;
 public class ChatWebSocketController {
 
     private final ChatService chatService;
+    private final ChatAccesoService acceso;
 
-    public ChatWebSocketController(ChatService chatService) {
+    public ChatWebSocketController(ChatService chatService, ChatAccesoService acceso) {
         this.chatService = chatService;
+        this.acceso = acceso;
     }
 
     // El cliente envia a /app/chat/{id}; el resultado se reparte a todos los suscritos a /topic/chat/{id}
     @MessageMapping("/chat/{servicioId}")
     @SendTo("/topic/chat/{servicioId}")
     public MensajeSalida recibir(@DestinationVariable Long servicioId, MensajeEntrada entrada, Principal principal) {
+        acceso.verificar(servicioId, principal.getName());
         return chatService.enviar(servicioId, principal.getName(), entrada.contenido());
     }
 }
