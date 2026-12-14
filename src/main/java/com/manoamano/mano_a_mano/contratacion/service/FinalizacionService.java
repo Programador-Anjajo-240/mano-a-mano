@@ -106,6 +106,7 @@ public class FinalizacionService {
         if (texto.length() > MAX_INCIDENTE) {
             texto = texto.substring(0, MAX_INCIDENTE);
         }
+        com.manoamano.mano_a_mano.soporte.PlazoReporte.exigir(servicio);
         servicio.registrarIncidente();
 
         TicketSoporte ticket = new TicketSoporte();
