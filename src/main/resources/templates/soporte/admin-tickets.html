@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickets | Mano a Mano</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/contratacion.css}">
+</head>
+<body class="contratacion-body">
+<main class="container py-4">
+    <h1 class="h4">Tickets y disputas</h1>
+    <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <p th:if="${tickets.isEmpty()}">No hay tickets.</p>
+
+    <div class="card card-body mb-3" th:each="t : ${tickets}">
+        <strong th:text="'Ticket #' + ${t.id} + ' - Servicio #' + ${t.servicioId} + ' - ' + ${t.estado}"></strong>
+        <span th:text="'Reportado por: ' + ${nombres.get(t.usuarioId)}"></span>
+        <span th:text="${t.asunto}"></span>
+        <span th:text="${t.descripcion}"></span>
+        <span th:if="${t.respuestaAdmin != null}" th:text="'Respuesta: ' + ${t.respuestaAdmin}"></span>
+
+        <form th:if="${t.estado == 'ABIERTO'}" th:action="@{/admin/tickets/{id}/resolver(id=${t.id})}" method="post" class="mt-2">
+            <textarea name="respuesta" maxlength="1000" class="form-control mb-2" placeholder="Respuesta" required></textarea>
+            <select name="decisionPago" class="form-select mb-2">
+                <option value="NINGUNA">No cambiar el pago</option>
+                <option value="LIBERAR">Liberar el pago al técnico</option>
+                <option value="REEMBOLSAR">Reembolsar al cliente</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Resolver</button>
+        </form>
+    </div>
+    <a th:href="@{/admin/inicio}" class="btn btn-outline-secondary">Volver</a>
+</main>
+</body>
+</html>

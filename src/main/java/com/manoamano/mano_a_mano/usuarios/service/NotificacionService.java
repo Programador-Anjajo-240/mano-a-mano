@@ -59,6 +59,9 @@ public class NotificacionService {
             case MENSAJE_CHAT -> "nuevo mensaje";
             case PAGO_CONFIRMADO -> "pago confirmado";
             case CITA_REPROGRAMADA -> "cita reprogramada";
+            case SERVICIO_FINALIZADO -> "servicio finalizado";
+            case PAGO_LIBERADO -> "pago liberado";
+            case INCIDENTE_REPORTADO -> "incidente reportado";
         };
     }
 }

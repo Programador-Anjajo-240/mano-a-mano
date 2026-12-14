@@ -46,6 +46,15 @@ public class ServicioSolicitado {
     @JoinColumn(name = "cliente_id")
     private Usuario cliente;
 
+    @Column(name = "fecha_finalizacion")
+    private LocalDateTime fechaFinalizacion;
+
+    @Column(name = "fecha_aprobacion")
+    private LocalDateTime fechaAprobacion;
+
+    @Column(name = "incidente_reportado", nullable = false)
+    private boolean incidenteReportado = false;
+
     protected ServicioSolicitado() {
     }
 
@@ -66,6 +75,45 @@ public class ServicioSolicitado {
                 "No se puede pasar de " + estado + " a " + nuevoEstado);
         }
         this.estado = nuevoEstado;
+    }
+
+    public void marcarFinalizado() {
+        cambiarEstado(EstadoServicio.FINALIZADO);
+        this.fechaFinalizacion = LocalDateTime.now();
+    }
+
+    public void aprobarPorCliente() {
+        exigirPendienteDeDecision();
+        this.fechaAprobacion = LocalDateTime.now();
+    }
+
+    public void registrarIncidente() {
+        exigirPendienteDeDecision();
+        this.incidenteReportado = true;
+    }
+
+    private void exigirPendienteDeDecision() {
+        if (estado != EstadoServicio.FINALIZADO) {
+            throw new IllegalStateException("Solo se puede decidir sobre un servicio finalizado");
+        }
+        if (fechaAprobacion != null) {
+            throw new IllegalStateException("Este servicio ya fue aprobado");
+        }
+        if (incidenteReportado) {
+            throw new IllegalStateException("Este servicio ya tiene un incidente reportado");
+        }
+    }
+
+    public LocalDateTime getFechaFinalizacion() {
+        return fechaFinalizacion;
+    }
+
+    public LocalDateTime getFechaAprobacion() {
+        return fechaAprobacion;
+    }
+
+    public boolean isIncidenteReportado() {
+        return incidenteReportado;
     }
 
     public void asignarCliente(Usuario cliente) {
